@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AGENT-X | Авто-генератор Shorts</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;700&family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+:root{
+  --bg:#060d09;--bg2:#0a1610;--card:#0f1f17;--card2:#132a1e;
+  --border:#1a3d2a;--accent:#00e68a;--accent2:#00cc7a;
+  --adim:rgba(0,230,138,.1);--aglow:rgba(0,230,138,.25);
+  --danger:#ff4757;--warn:#ffa502;--fg:#e4f0e8;--fg2:#b8d4c4;
+  --muted:#4a7a5e;--muted2:#2d5040;
+  --gold:#f0c040;--gold-dim:rgba(240,192,64,.08);--gold-glow:rgba(240,192,64,.2);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Space Grotesk',sans-serif;background:var(--bg);color:var(--fg);min-height:100vh;overflow-x:hidden}
+::-webkit-scrollbar{width:5px}::-webkit-scrollbar-track{background:var(--bg2)}::-webkit-scrollbar-thumb{background:var(--muted2);border-radius:3px}
+.mono{font-family:'JetBrains Mono',monospace}
+
+.bg-grid{position:fixed;inset:0;z-index:0;pointer-events:none;
+  background-image:linear-gradient(rgba(0,230,138,.02) 1px,transparent 1px),linear-gradient(90deg,rgba(0,230,138,.02) 1px,transparent 1px);background-size:48px 48px}
+.bg-glow{position:fixed;z-index:0;pointer-events:none;border-radius:50%;filter:blur(150px)}
+.g1{width:500px;height:500px;top:-180px;left:-120px;background:var(--accent);opacity:.1}
+.g2{width:400px;height:400px;bottom:-200px;right:-100px;background:#00b8d4;opacity:.05}
+
+.wrap{position:relative;z-index:1;max-width:1100px;margin:0 auto;padding:20px 24px 40px}
+
+header{display:flex;align-items:center;justify-content:space-between;padding:16px 0 28px;border-bottom:1px solid var(--border);margin-bottom:28px;flex-wrap:wrap;gap:12px}
+.logo{font-size:1.6rem;font-weight:700;letter-spacing:3px;background:linear-gradient(135deg,var(--accent),#00b8d4);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.logo-sub{font-size:.58rem;color:var(--muted);letter-spacing:4px;text-transform:uppercase;margin-top:2px}
+.hdr-center{display:flex;align-items:center;gap:14px;order:3;width:100%;justify-content:center}
+.hdr-right{display:flex;align-items:center;gap:12px}
+.hdr-status{display:flex;align-items:center;gap:6px;font-size:.7rem;color:var(--muted)}
+.hdr-dot{width:7px;height:7px;border-radius:50%;background:var(--muted);transition:all .3s}
+.hdr-dot.on{background:var(--accent);box-shadow:0 0 8px var(--aglow);animation:pd 2s infinite}
+@keyframes pd{0%,100%{box-shadow:0 0 0 0 var(--aglow)}50%{box-shadow:0 0 0 5px transparent}}
+
+/* Кнопка поддержки */
+.donate-btn{
+  display:inline-flex;align-items:center;gap:7px;
+  padding:8px 20px;border-radius:22px;border:1px solid var(--gold);
+  background:var(--gold-dim);color:var(--gold);
+  font-family:inherit;font-size:.78rem;font-weight:600;
+  cursor:pointer;transition:all .3s;text-decoration:none;
+  box-shadow:0 0 14px var(--gold-glow);
+  position:relative;overflow:hidden;
+}
+.donate-btn::before{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(90deg,transparent,rgba(240,192,64,.15),transparent);
+  transform:translateX(-100%);transition:transform .6s;
+}
+.donate-btn:hover::before{transform:translateX(100%)}
+.donate-btn:hover{
+  background:var(--gold);color:#1a1200;
+  box-shadow:0 0 28px var(--gold-glow);
+  transform:translateY(-2px);
+}
+.donate-btn i{font-size:.85rem;position:relative;z-index:1}
+.donate-btn span{position:relative;z-index:1}
+
+/* Футер поддержка */
+.footer-support{
+  margin-top:40px;padding:32px 24px;
+  background:linear-gradient(135deg,rgba(240,192,64,.04),rgba(240,192,64,.01));
+  border:1px solid rgba(240,192,64,.15);
+  border-radius:14px;text-align:center;position:relative;overflow:hidden;
+}
+.footer-support::before{
+  content:'';position:absolute;top:-50%;left:-50%;width:200%;height:200%;
+  background:radial-gradient(ellipse at center,rgba(240,192,64,.04),transparent 60%);
+  animation:footGlow 6s ease-in-out infinite;
+}
+@keyframes footGlow{0%,100%{opacity:.5;transform:scale(1)}50%{opacity:1;transform:scale(1.05)}}
+.fs-heart{font-size:1.6rem;color:var(--gold);margin-bottom:10px;animation:heartbeat 2s ease-in-out infinite;position:relative}
+@keyframes heartbeat{0%,100%{transform:scale(1)}15%{transform:scale(1.15)}30%{transform:scale(1)}45%{transform:scale(1.1)}}
+.fs-title{font-size:1.1rem;font-weight:700;color:var(--fg);margin-bottom:6px;position:relative}
+.fs-sub{font-size:.82rem;color:var(--fg2);margin-bottom:18px;line-height:1.5;position:relative;max-width:500px;margin-left:auto;margin-right:auto}
+.fs-btn{
+  display:inline-flex;align-items:center;gap:10px;
+  padding:12px 32px;border-radius:28px;border:none;
+  background:linear-gradient(135deg,var(--gold),#e8a820);
+  color:#1a1200;font-family:inherit;font-size:.95rem;font-weight:700;
+  cursor:pointer;transition:all .3s;text-decoration:none;
+  box-shadow:0 4px 24px var(--gold-glow);position:relative;
+}
+.fs-btn:hover{
+  transform:translateY(-3px) scale(1.03);
+  box-shadow:0 8px 40px rgba(240,192,64,.35);
+}
+.fs-btn:active{transform:translateY(-1px) scale(1.01)}
+.fs-btn i{font-size:1.1rem}
+.fs-note{font-size:.68rem;color:var(--muted);margin-top:12px;position:relative}
+.fs-methods{display:flex;justify-content:center;gap:16px;margin-top:14px;position:relative;flex-wrap:wrap}
+.fs-method{display:flex;align-items:center;gap:5px;font-size:.72rem;color:var(--muted)}
+.fs-method i{color:var(--gold);opacity:.6;font-size:.7rem}
+
+.card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:20px;margin-bottom:18px}
+.ct{font-size:.9rem;font-weight:600;margin-bottom:14px;display:flex;align-items:center;gap:9px}
+.ct i{color:var(--accent);font-size:.85rem}
+.il{display:block;font-size:.68rem;color:var(--muted);margin-bottom:5px;font-weight:500;letter-spacing:.5px;text-transform:uppercase}
+.if{width:100%;padding:9px 12px;border-radius:7px;background:var(--bg);border:1px solid var(--border);color:var(--fg);font-family:inherit;font-size:.85rem;transition:all .25s;outline:none}
+.if:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--adim)}
+.if::placeholder{color:var(--muted2)}
+textarea.if{resize:vertical;min-height:60px}
+.ig{margin-bottom:12px}
+
+.btn{display:inline-flex;align-items:center;gap:7px;padding:9px 18px;border-radius:7px;border:none;font-family:inherit;font-size:.82rem;font-weight:600;cursor:pointer;transition:all .25s;outline:none}
+.btn-p{background:var(--accent);color:var(--bg);box-shadow:0 0 18px var(--aglow)}
+.btn-p:hover{background:var(--accent2);transform:translateY(-1px);box-shadow:0 0 28px var(--aglow)}
+.btn-p:disabled{opacity:.3;cursor:not-allowed;transform:none}
+.btn-s{background:var(--card2);color:var(--fg2);border:1px solid var(--border)}
+.btn-s:hover{border-color:var(--muted)}
+.btn-g{background:transparent;color:var(--accent);padding:7px 12px}
+.btn-g:hover{background:var(--adim)}
+.btn-sm{padding:5px 12px;font-size:.73rem}
+
+.tag{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:16px;font-size:.72rem;background:var(--adim);color:var(--accent);border:1px solid var(--border);cursor:pointer;transition:all .2s}
+.tag:hover,.tag.on{background:var(--accent);color:var(--bg)}
+.tw{display:flex;flex-wrap:wrap;gap:6px}
+
+.fmt{padding:9px 14px;border-radius:7px;border:1px solid var(--border);background:var(--bg);color:var(--muted);cursor:pointer;font-family:inherit;font-size:.78rem;font-weight:500;transition:all .25s;text-align:center}
+.fmt:hover{border-color:var(--muted);color:var(--fg2)}
+.fmt.on{border-color:var(--accent);color:var(--accent);background:var(--adim);box-shadow:0 0 12px var(--adim)}
+
+.drop-zone{border:2px dashed var(--border);border-radius:12px;padding:32px 20px;text-align:center;cursor:pointer;transition:all .3s;position:relative;background:var(--bg)}
+.drop-zone:hover,.drop-zone.dragover{border-color:var(--accent);background:var(--adim);box-shadow:0 0 30px var(--adim)}
+.drop-zone.dragover{transform:scale(1.01)}
+.drop-zone .dz-icon{font-size:2.2rem;color:var(--muted);margin-bottom:12px;transition:color .3s}
+.drop-zone:hover .dz-icon,.drop-zone.dragover .dz-icon{color:var(--accent)}
+.drop-zone .dz-main{font-size:.9rem;font-weight:600;color:var(--fg2);margin-bottom:6px}
+.drop-zone .dz-sub{font-size:.72rem;color:var(--muted);line-height:1.5}
+.drop-zone .dz-formats{margin-top:10px;display:flex;justify-content:center;gap:6px}
+.drop-zone .dz-fmt{font-size:.6rem;padding:2px 8px;border-radius:4px;background:var(--card2);color:var(--muted);border:1px solid var(--border)}
+.drop-zone input[type="file"]{position:absolute;inset:0;opacity:0;cursor:pointer}
+
+.file-preview{display:none;background:var(--bg);border:1px solid var(--accent);border-radius:10px;overflow:hidden;position:relative}
+.file-preview.show{display:block;animation:fu .3s ease}
+.file-preview video{width:100%;max-height:200px;object-fit:contain;background:#000;display:block}
+.file-info{display:flex;align-items:center;justify-content:space-between;padding:10px 14px}
+.file-meta{display:flex;flex-direction:column;gap:2px}
+.file-name{font-size:.8rem;font-weight:500;color:var(--fg);word-break:break-all}
+.file-details{font-size:.68rem;color:var(--muted)}
+.file-remove{background:var(--card2);border:1px solid var(--border);color:var(--danger);width:30px;height:30px;border-radius:6px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:.75rem;transition:all .2s;flex-shrink:0}
+.file-remove:hover{background:var(--danger);color:#fff;border-color:var(--danger)}
+
+.gen-btn{width:100%;padding:18px;border-radius:12px;border:none;background:linear-gradient(135deg,var(--accent),#00b8d4);color:var(--bg);font-family:inherit;font-size:1.1rem;font-weight:700;cursor:pointer;letter-spacing:1px;transition:all .3s;box-shadow:0 0 30px var(--aglow);display:flex;align-items:center;justify-content:center;gap:12px}
+.gen-btn:hover{transform:translateY(-2px);box-shadow:0 0 50px var(--aglow)}
+.gen-btn:disabled{opacity:.3;cursor:not-allowed;transform:none;box-shadow:none}
+.gen-btn.working{background:linear-gradient(135deg,var(--muted2),var(--border));cursor:wait}
+
+.pipeline{display:none;margin-bottom:24px}
+.pipeline.show{display:block;animation:fu .35s ease}
+@keyframes fu{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.pipe-steps{display:flex;align-items:center;gap:0;margin-bottom:16px;overflow-x:auto;padding-bottom:4px}
+.pipe-step{display:flex;align-items:center;gap:8px;padding:8px 14px;border-radius:7px;font-size:.75rem;color:var(--muted);white-space:nowrap;transition:all .3s;flex-shrink:0}
+.pipe-step.active{color:var(--accent);background:var(--adim)}
+.pipe-step.done{color:var(--accent2)}
+.pipe-step i{font-size:.7rem}
+.pipe-arrow{color:var(--muted2);font-size:.6rem;margin:0 2px;flex-shrink:0}
+.pbar{width:100%;height:4px;background:var(--border);border-radius:2px;overflow:hidden}
+.pfill{height:100%;background:linear-gradient(90deg,var(--accent),#00b8d4);border-radius:2px;transition:width .5s ease;width:0%}
+.pipe-log{margin-top:10px;font-size:.72rem;color:var(--muted);line-height:1.7;max-height:120px;overflow-y:auto}
+.pipe-log span{display:block}
+.pipe-log .ok{color:var(--accent)}
+.pipe-log .err{color:var(--danger)}
+
+.result{display:none}
+.result.show{display:block;animation:fu .4s ease}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+
+.phone{background:#000;border-radius:20px;overflow:hidden;max-width:240px;margin:0 auto;aspect-ratio:9/16;position:relative;border:3px solid var(--border)}
+.phone video{width:100%;height:100%;object-fit:cover}
+.phone-grad{position:absolute;inset:0;background:linear-gradient(transparent 50%,rgba(0,0,0,.8));pointer-events:none}
+.phone-badge{position:absolute;top:10px;left:10px;background:rgba(0,230,138,.9);color:#000;padding:2px 8px;border-radius:4px;font-size:.6rem;font-weight:700}
+.phone-title{position:absolute;bottom:14px;left:10px;right:10px;background:rgba(0,0,0,.7);padding:8px 12px;border-radius:7px;font-size:.72rem;line-height:1.35;font-weight:500}
+.phone-tags{position:absolute;bottom:52px;left:10px;right:10px;font-size:.55rem;color:rgba(255,255,255,.5)}
+
+.cb{background:var(--bg);border:1px solid var(--border);border-radius:7px;padding:13px;margin-bottom:10px;position:relative}
+.cb-label{font-size:.6rem;color:var(--accent);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px;font-weight:600}
+.cb-text{font-size:.83rem;line-height:1.6;color:var(--fg2)}
+.cbtn{position:absolute;top:9px;right:9px;background:var(--card2);border:1px solid var(--border);color:var(--muted);width:26px;height:26px;border-radius:5px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:.65rem;transition:all .2s}
+.cbtn:hover{color:var(--accent);border-color:var(--accent)}
+
+.ssm-bar{height:20px;border-radius:4px;background:var(--bg);overflow:hidden;margin-bottom:4px}
+.ssm-fill{height:100%;border-radius:4px;background:linear-gradient(90deg,var(--accent),#00b8d4);transition:width .6s ease;display:flex;align-items:center;padding-left:7px;font-size:.58rem;color:var(--bg);font-weight:600;min-width:fit-content}
+
+.wave-bars{display:flex;align-items:flex-end;gap:2px;height:34px;justify-content:center}
+.wave-bar{width:3px;border-radius:2px;background:var(--accent);transition:height .08s;height:3px}
+
+.tc{position:fixed;top:14px;right:14px;z-index:9999;display:flex;flex-direction:column;gap:6px}
+.toast{padding:9px 14px;border-radius:7px;background:var(--card);border:1px solid var(--border);color:var(--fg);font-size:.78rem;box-shadow:0 8px 24px rgba(0,0,0,.4);display:flex;align-items:center;gap:8px;animation:tin .3s ease;max-width:320px}
+.toast.s{border-color:var(--accent)}.toast.s i{color:var(--accent)}
+.toast.e{border-color:var(--danger)}.toast.e i{color:var(--danger)}
+.toast.w{border-color:var(--warn)}.toast.w i{color:var(--warn)}
+@keyframes tin{from{opacity:0;transform:translateX(30px)}to{opacity:1;transform:translateX(0)}}
+
+.spinner{width:16px;height:16px;border:2px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:sp .7s linear infinite;display:inline-block}
+@keyframes sp{to{transform:rotate(360deg)}}
+
+.voice-card{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:7px;background:var(--bg);border:1px solid var(--border);cursor:pointer;transition:all .2s;margin-bottom:5px}
+.voice-card:hover{border-color:var(--muted)}
+.voice-card.on{border-color:var(--accent);background:var(--adim)}
+
+.checklist-item{display:flex;align-items:flex-start;gap:9px;padding:8px 0;border-bottom:1px solid var(--border);font-size:.82rem}
+.checklist-item:last-child{border-bottom:none}
+.chk{width:18px;height:18px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:.55rem;margin-top:2px}
+.chk.d{background:var(--accent);color:var(--bg)}.chk.p{background:var(--card2);color:var(--muted);border:1px solid var(--border)}
+
+.toggle{width:42px;height:22px;border-radius:11px;background:var(--border);cursor:pointer;position:relative;transition:all .3s;flex-shrink:0}
+.toggle.on{background:var(--accent)}
+.toggle::after{content:'';position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:#fff;transition:all .3s}
+.toggle.on::after{left:22px}
+
+.src-tabs{display:flex;gap:0;margin-bottom:14px}
+.src-tab{padding:7px 16px;border:1px solid var(--border);background:var(--bg);color:var(--muted);cursor:pointer;font-family:inherit;font-size:.78rem;font-weight:500;transition:all .2s}
+.src-tab:first-child{border-radius:7px 0 0 7px}
+.src-tab:last-child{border-radius:0 7px 7px 0;border-left:none}
+.src-tab.on{background:var(--card);color:var(--accent);border-color:var(--accent);z-index:1}
+.src-panel{display:none}.src-panel.show{display:block;animation:fu .25s ease}
+
+@media(max-width:768px){
+  .two-col{grid-template-columns:1fr}.phone{max-width:200px}
+  .hdr-center{order:1;width:100%}
+  .footer-support{padding:24px 16px}
+  .fs-btn{padding:10px 24px;font-size:.85rem}
+}
+@media(max-width:480px){.wrap{padding:12px 14px 40px}.card{padding:14px}}
+</style>
+</head>
+<body>
+<div class="bg-grid"></div><div class="bg-glow g1"></div><div class="bg-glow g2"></div>
+<div class="tc" id="tc"></div>
+
+<div class="wrap">
+<header>
+  <div>
+    <div class="logo mono">AGENT-X</div>
+    <div class="logo-sub mono">Авто-генератор Shorts & Reels</div>
+  </div>
+  <div class="hdr-right">
+    <div class="hdr-status"><div class="hdr-dot" id="hdrDot"></div><span id="hdrStatus" class="mono">Ожидание</span></div>
+    <span class="mono" style="font-size:.65rem;color:var(--muted)" id="clock">00:00</span>
+  </div>
+  <div class="hdr-center">
+    <a class="donate-btn" href="https://finance.ozon.ru/apps/sbp/ozonbankpay/019f0708-09e2-77e5-9566-999762861086" target="_blank" rel="noopener">
+      <i class="fas fa-heart"></i>
+      <span>Поддержать проект</span>
+    </a>
+  </div>
+</header>
+
+<!-- НАСТРОЙКИ -->
+<div id="settingsPanel">
+  <div class="two-col">
+    <div>
+      <div class="card">
+        <div class="ct"><i class="fas fa-video"></i> Источник видео</div>
+        <div class="src-tabs">
+          <div class="src-tab on" onclick="switchSrc('upload',this)"><i class="fas fa-upload" style="margin-right:4px"></i>Загрузить</div>
+          <div class="src-tab" onclick="switchSrc('builtin',this)"><i class="fas fa-database" style="margin-right:4px"></i>Встроенные</div>
+          <div class="src-tab" onclick="switchSrc('pexels',this)"><i class="fas fa-cloud" style="margin-right:4px"></i>Pexels API</div>
+        </div>
+        <div class="src-panel show" id="srcUpload">
+          <div class="drop-zone" id="dropZone">
+            <input type="file" accept="video/*" id="fileInput">
+            <div class="dz-icon"><i class="fas fa-cloud-upload-alt"></i></div>
+            <div class="dz-main">Перетащите видео сюда</div>
+            <div class="dz-sub">или кликните для выбора файла<br>Любая длительность, любой размер</div>
+            <div class="dz-formats">
+              <span class="dz-fmt">MP4</span><span class="dz-fmt">WebM</span><span class="dz-fmt">MOV</span><span class="dz-fmt">AVI</span><span class="dz-fmt">MKV</span>
+            </div>
+          </div>
+          <div class="file-preview" id="filePreview">
+            <video id="filePreviewVid" muted></video>
+            <div class="file-info">
+              <div class="file-meta">
+                <div class="file-name" id="fileName">—</div>
+                <div class="file-details" id="fileDetails">—</div>
+              </div>
+              <button class="file-remove" onclick="removeFile()" title="Удалить"><i class="fas fa-times"></i></button>
+            </div>
+          </div>
+        </div>
+        <div class="src-panel" id="srcBuiltin">
+          <div style="font-size:.75rem;color:var(--muted);margin-bottom:10px">Агент автоматически подберёт лучшее легальное видео</div>
+          <div id="builtinGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px"></div>
+        </div>
+        <div class="src-panel" id="srcPexels">
+          <div class="ig"><label class="il">Pexels API Ключ</label><input class="if mono" id="pexelsKey" placeholder="Ключ с pexels.com/api" style="font-size:.78rem"></div>
+          <div style="font-size:.68rem;color:var(--muted);line-height:1.5"><i class="fas fa-info-circle" style="color:var(--accent)"></i> Бесплатный ключ на <a href="https://www.pexels.com/api/" target="_blank" style="color:var(--accent);text-decoration:none">pexels.com/api</a>. Если не доступен из РФ — используйте загрузку.</div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="ct"><i class="fas fa-crosshairs"></i> Тема ролика</div>
+        <div class="ig"><label class="il">Основная тема</label><input class="if" id="topicIn" value="Локальные AI агенты для автоматизации" placeholder="О чём ролик?"></div>
+        <div class="ig"><label class="il">Фокус</label>
+          <select class="if" id="focusIn">
+            <option value="general">Обзор и введение</option><option value="setup">Установка и настройка</option>
+            <option value="comparison">Сравнение с облаком</option><option value="usecases">Примеры использования</option>
+            <option value="tutorial">Мини-туториал</option><option value="news">Новости и тренды</option><option value="hooks">Хук-контент</option>
+          </select>
+        </div>
+        <div class="ig"><label class="il">Дополнительный контекст</label><textarea class="if" id="ctxIn" rows="2" placeholder="Конкретные детали, имена, факты..."></textarea></div>
+      </div>
+    </div>
+    <div>
+      <div class="card">
+        <div class="ct"><i class="fas fa-palette"></i> Стиль и формат</div>
+        <div class="ig"><label class="il">Формат</label>
+          <div style="display:flex;gap:8px">
+            <div class="fmt on" onclick="setFmt(this,'shorts')"><i class="fab fa-youtube" style="color:#ff0000;margin-right:4px"></i>Shorts</div>
+            <div class="fmt" onclick="setFmt(this,'reels')"><i class="fab fa-instagram" style="color:#e1306c;margin-right:4px"></i>Reels</div>
+            <div class="fmt" onclick="setFmt(this,'tiktok')"><i class="fab fa-tiktok" style="margin-right:4px"></i>TikTok</div>
+          </div>
+        </div>
+        <div class="ig"><label class="il">Тон</label>
+          <div class="tw" id="toneWrap">
+            <span class="tag on" onclick="this.classList.toggle('on')">Энергичный</span>
+            <span class="tag" onclick="this.classList.toggle('on')">Образовательный</span>
+            <span class="tag" onclick="this.classList.toggle('on')">Провокационный</span>
+            <span class="tag" onclick="this.classList.toggle('on')">Технический</span>
+            <span class="tag" onclick="this.classList.toggle('on')">Мотивационный</span>
+            <span class="tag" onclick="this.classList.toggle('on')">Минималистичный</span>
+          </div>
+        </div>
+        <div class="ig"><label class="il">Длительность: <span class="mono" style="color:var(--accent)" id="durVal">30с</span></label>
+          <input type="range" id="durIn" min="15" max="45" value="30" oninput="document.getElementById('durVal').textContent=this.value+'с'">
+        </div>
+      </div>
+      <div class="card">
+        <div class="ct"><i class="fas fa-microphone-alt"></i> Озвучка (русский)</div>
+        <div class="ig"><label class="il">Голос</label><div id="voiceList" style="max-height:110px;overflow-y:auto"></div></div>
+        <div class="ig"><label class="il">Скорость: <span class="mono" style="color:var(--accent)" id="rateVal">1.0x</span></label>
+          <input type="range" id="rateIn" min="0.6" max="1.6" step="0.1" value="1.0" oninput="document.getElementById('rateVal').textContent=this.value+'x'">
+        </div>
+        <div style="display:flex;align-items:center;gap:10px">
+          <div class="toggle on" id="autoTts" onclick="this.classList.toggle('on')"></div>
+          <span style="font-size:.8rem;color:var(--fg2)">Автоозвучка при генерации</span>
+        </div>
+      </div>
+      <div class="card" style="background:linear-gradient(135deg,rgba(0,230,138,.06),rgba(0,184,212,.04));border-color:rgba(0,230,138,.2)">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">
+          <i class="fas fa-bolt" style="color:var(--accent);font-size:1.1rem"></i>
+          <span style="font-weight:600">Полная автоматизация</span>
+        </div>
+        <p style="font-size:.78rem;color:var(--fg2);line-height:1.5;margin-bottom:14px">Агент найдёт видео, сгенерирует скрипт, подберёт хештеги через SSM и озвучит на русском. Готовый пакет за 10 секунд.</p>
+        <button class="gen-btn" id="genBtn" onclick="startAuto()"><i class="fas fa-rocket"></i> СОЗДАТЬ АВТОМАТИЧЕСКИ</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ПАЙПЛАЙН -->
+<div class="pipeline" id="pipeline">
+  <div class="pipe-steps" id="pipeSteps"></div>
+  <div class="pbar"><div class="pfill" id="pfill"></div></div>
+  <div class="pipe-log" id="pipeLog"></div>
+</div>
+
+<!-- РЕЗУЛЬТАТ -->
+<div class="result" id="result">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;flex-wrap:wrap;gap:10px">
+    <div class="ct" style="margin-bottom:0"><i class="fas fa-check-circle"></i> Готовый пакет</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn btn-s btn-sm" onclick="exportPkg('txt')"><i class="fas fa-file-alt"></i> .txt</button>
+      <button class="btn btn-s btn-sm" onclick="exportPkg('json')"><i class="fas fa-code"></i> .json</button>
+      <button class="btn btn-s btn-sm" onclick="exportPkg('clip')"><i class="fas fa-clipboard"></i> Буфер</button>
+      <button class="btn btn-p btn-sm" onclick="resetAgent()"><i class="fas fa-redo"></i> Новый</button>
+    </div>
+  </div>
+  <div class="two-col">
+    <div>
+      <div class="phone"><video id="phoneVid" muted loop playsinline></video><div class="phone-grad"></div><div class="phone-badge" id="phoneBadge">SHORTS</div><div class="phone-tags" id="phoneTags"></div><div class="phone-title" id="phoneTitle"></div></div>
+      <div style="text-align:center;margin-top:14px">
+        <button class="btn btn-g btn-sm" onclick="togglePreview()"><i class="fas fa-play"></i> Воспроизвести</button>
+        <button class="btn btn-g btn-sm" onclick="replayVoice()" id="replayVoBtn" style="display:none"><i class="fas fa-volume-up"></i> Озвучка</button>
+        <div class="wave-bars" id="waveBars" style="margin-top:10px"></div>
+      </div>
+    </div>
+    <div>
+      <div class="cb"><div class="cb-label mono">Заголовок</div><div class="cb-text" id="rTitle" style="font-size:1rem;font-weight:600;color:var(--fg)"></div><button class="cbtn" onclick="cpEl('rTitle')"><i class="fas fa-copy"></i></button></div>
+      <div class="cb"><div class="cb-label mono">Скрипт озвучки</div><div class="cb-text" id="rScript"></div><button class="cbtn" onclick="cpEl('rScript')"><i class="fas fa-copy"></i></button></div>
+      <div class="cb"><div class="cb-label mono">Описание поста</div><div class="cb-text" id="rDesc"></div><button class="cbtn" onclick="cpEl('rDesc')"><i class="fas fa-copy"></i></button></div>
+      <div class="card" style="padding:14px"><div class="ct" style="font-size:.82rem"><i class="fas fa-hashtag"></i> SSM-хештеги</div><div id="ssmBars"></div><div class="tw" style="margin-top:10px" id="rTags"></div><button class="btn btn-g btn-sm" style="margin-top:8px" onclick="cpTags()"><i class="fas fa-copy"></i> Все хештеги</button></div>
+      <div class="card" style="padding:14px"><div class="ct" style="font-size:.82rem"><i class="fas fa-key"></i> Ключевые слова SEO</div><div class="tw" id="rKw"></div></div>
+      <div class="card" style="padding:14px"><div class="ct" style="font-size:.82rem"><i class="fas fa-clock"></i> Таймкоды</div><div id="rTc" style="font-size:.78rem;color:var(--fg2);line-height:1.8"></div></div>
+      <div class="card" style="padding:14px"><div class="ct" style="font-size:.82rem"><i class="fas fa-clipboard-check"></i> Чеклист</div><div id="rCheck"></div></div>
+      <div class="card" style="padding:14px"><div class="ct" style="font-size:.82rem"><i class="fas fa-terminal"></i> FFmpeg</div><div style="background:var(--bg);padding:10px;border-radius:6px;font-size:.68rem;color:var(--accent);word-break:break-all" class="mono" id="rFfmpeg"></div><button class="cbtn" onclick="cpEl('rFfmpeg')" style="position:static;margin-top:6px;display:inline-flex"><i class="fas fa-copy"></i></button></div>
+    </div>
+  </div>
+</div>
+
+<!-- ФУТЕР: ПОДДЕРЖКА ПРОЕКТА -->
+<div class="footer-support">
+  <div class="fs-heart"><i class="fas fa-heart"></i></div>
+  <div class="fs-title">Поддержать проект</div>
+  <div class="fs-sub">AGENT-X развивается и улучшается благодаря вашей поддержке. Любая сумма помогает добавлять новые функции и держать проект бесплатным.</div>
+  <a class="fs-btn" href="https://finance.ozon.ru/apps/sbp/ozonbankpay/019f0708-09e2-77e5-9566-999762861086" target="_blank" rel="noopener">
+    <i class="fas fa-coins"></i> Перевести через СБП
+  </a>
+  <div class="fs-methods">
+    <span class="fs-method"><i class="fas fa-shield-alt"></i> Безопасный платёж</span>
+    <span class="fs-method"><i class="fas fa-bolt"></i> Мгновенно</span>
+    <span class="fs-method"><i class="fas fa-lock"></i> Без комиссии</span>
+  </div>
+  <div class="fs-note">Откроется страница Ozon Bank — любой банк, любая сумма</div>
+</div>
+
+</div>
+
+<script>
+const S={srcMode:'upload',format:'shorts',topic:'',focus:'general',ctx:'',tones:['Энергичный'],duration:30,voice:null,voices:[],autoTts:true,video:null,fileUrl:null,content:null,builtinIdx:0};
+const BUILTINS=[
+  {id:1,dur:22,img:'https://images.pexels.com/videos/3571264/pexels-photo-3571264.jpeg?auto=compress&cs=tinysrgb&w=300',vid:'https://videos.pexels.com/video-files/3571264/3571264-uhd_2560_1440_30fps.mp4',user:'Pexels',alt:'Код на экране'},
+  {id:2,dur:15,img:'https://images.pexels.com/videos/5377689/pexels-photo-5377689.jpeg?auto=compress&cs=tinysrgb&w=300',vid:'https://videos.pexels.com/video-files/5377689/5377689-uhd_2560_1440_24fps.mp4',user:'Pexels',alt:'Технологии'},
+  {id:3,dur:30,img:'https://images.pexels.com/videos/6963845/pexels-photo-6963845.jpeg?auto=compress&cs=tinysrgb&w=300',vid:'https://videos.pexels.com/video-files/6963845/6963845-uhd_2560_1440_25fps.mp4',user:'Pexels',alt:'Робототехника'},
+  {id:4,dur:18,img:'https://images.pexels.com/videos/857251/pexels-photo-857251.jpeg?auto=compress&cs=tinysrgb&w=300',vid:'https://videos.pexels.com/video-files/857251/857251-hd_1920_1080_30fps.mp4',user:'Pexels',alt:'Программирование'},
+  {id:5,dur:25,img:'https://images.pexels.com/videos/3129671/pexels-photo-3129671.jpeg?auto=compress&cs=tinysrgb&w=300',vid:'https://videos.pexels.com/video-files/3129671/3129671-uhd_2560_1440_30fps.mp4',user:'Pexels',alt:'Дата-центр'},
+  {id:6,dur:35,img:'https://images.pexels.com/videos/7710243/pexels-photo-7710243.jpeg?auto=compress&cs=tinysrgb&w=300',vid:'https://videos.pexels.com/video-files/7710243/7710243-uhd_2560_1440_24fps.mp4',user:'Pexels',alt:'Нейросети'},
+];
+
+const $=id=>document.getElementById(id);
+const fmt=s=>{const m=Math.floor(s/60),sec=Math.floor(s%60);return`${String(m).padStart(2,'0')}:${String(sec).padStart(2,'0')}`};
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const pickN=(a,n)=>[...a].sort(()=>Math.random()-.5).slice(0,n);
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+
+function toast(msg,t='s'){const c=$('tc'),d=document.createElement('div');d.className='toast '+t;const ic={s:'fa-check-circle',e:'fa-exclamation-circle',w:'fa-info-circle'};d.innerHTML=`<i class="fas ${ic[t]||ic.s}"></i><span>${msg}</span>`;c.appendChild(d);setTimeout(()=>{d.style.opacity='0';d.style.transform='translateX(30px)';d.style.transition='all .3s';setTimeout(()=>d.remove(),300)},3500)}
+function cpEl(id){navigator.clipboard.writeText($(id).textContent).then(()=>toast('Скопировано'))}
+function setHdr(on,txt){$('hdrDot').classList.toggle('on',on);$('hdrStatus').textContent=txt}
+function setFmt(el,f){document.querySelectorAll('.fmt').forEach(b=>b.classList.remove('on'));el.classList.add('on');S.format=f}
+function fmtSize(b){if(b<1024)return b+' Б';if(b<1048576)return(b/1024).toFixed(1)+' КБ';return(b/1048576).toFixed(1)+' МБ'}
+setInterval(()=>$('clock').textContent=new Date().toTimeString().slice(0,5),10000);
+
+function switchSrc(mode,tab){S.srcMode=mode;document.querySelectorAll('.src-tab').forEach(t=>t.classList.remove('on'));tab.classList.add('on');document.querySelectorAll('.src-panel').forEach(p=>p.classList.remove('show'));if(mode==='upload')$('srcUpload').classList.add('show');if(mode==='builtin'){$('srcBuiltin').classList.add('show');renderBuiltins()}if(mode==='pexels')$('srcPexels').classList.add('show')}
+
+const dz=$('dropZone'),fi=$('fileInput');
+dz.addEventListener('dragover',e=>{e.preventDefault();dz.classList.add('dragover')});
+dz.addEventListener('dragleave',()=>dz.classList.remove('dragover'));
+dz.addEventListener('drop',e=>{e.preventDefault();dz.classList.remove('dragover');if(e.dataTransfer.files.length)handleFile(e.dataTransfer.files[0])});
+fi.addEventListener('change',e=>{if(e.target.files.length)handleFile(e.target.files[0])});
+
+function handleFile(file){
+  if(!file.type.startsWith('video/')){toast('Нужен видеофайл','e');return}
+  if(S.fileUrl)URL.revokeObjectURL(S.fileUrl);
+  S.fileUrl=URL.createObjectURL(file);
+  const vid=$('filePreviewVid');vid.src=S.fileUrl;
+  vid.onloadedmetadata=()=>{
+    const d=Math.round(vid.duration);
+    $('fileName').textContent=file.name;$('fileDetails').textContent=`${fmt(d)} · ${fmtSize(file.size)} · ${file.type.split('/')[1].toUpperCase()}`;
+    $('filePreview').classList.add('show');dz.style.display='none';
+    S.video={id:'local',dur:d,img:'',vid:S.fileUrl,user:'Локальный файл',alt:file.name,localFile:file};
+    toast(`Загружено: ${file.name} (${fmt(d)})`);
+  };
+  vid.onerror=()=>{toast('Не удалось загрузить видео','e');URL.revokeObjectURL(S.fileUrl);S.fileUrl=null};
+}
+function removeFile(){if(S.fileUrl)URL.revokeObjectURL(S.fileUrl);S.fileUrl=null;S.video=null;$('filePreview').classList.remove('show');dz.style.display='';fi.value='';toast('Видео удалено','w')}
+
+function renderBuiltins(){
+  $('builtinGrid').innerHTML=BUILTINS.map((v,i)=>`<div style="border-radius:7px;overflow:hidden;cursor:pointer;border:2px solid ${i===S.builtinIdx?'var(--accent)':'transparent'};transition:all .2s;position:relative" onclick="selectBuiltin(${i})"><img src="${v.img}" style="width:100%;aspect-ratio:16/9;object-fit:cover;display:block;background:var(--bg)" loading="lazy"><div style="position:absolute;bottom:4px;right:4px;background:rgba(0,0,0,.8);color:#fff;font-size:.58rem;padding:1px 5px;border-radius:3px" class="mono">${fmt(v.dur)}</div></div>`).join('');
+}
+function selectBuiltin(i){S.builtinIdx=i;S.video={...BUILTINS[i]};renderBuiltins();toast(`Выбрано: "${BUILTINS[i].alt}"`)}
+
+function loadVoices(){
+  const all=speechSynthesis.getVoices();S.voices=all.filter(v=>v.lang.startsWith('ru'));
+  if(!S.voices.length)S.voices=all.slice(0,8);
+  if(!S.voices.length){$('voiceList').innerHTML='<div style="color:var(--muted);font-size:.72rem;padding:4px">Голоса не найдены</div>';return}
+  S.voice=S.voices[0];
+  $('voiceList').innerHTML=S.voices.map((v,i)=>`<div class="voice-card${i===0?' on':''}" onclick="selVoice(${i})"><i class="fas fa-user-circle" style="color:var(--accent);font-size:.85rem;width:28px;text-align:center;flex-shrink:0"></i><div><div style="font-size:.73rem;font-weight:500">${v.name.split(' ').slice(0,3).join(' ')}</div><div class="mono" style="font-size:.58rem;color:var(--muted)">${v.lang}</div></div></div>`).join('');
+}
+function selVoice(i){S.voice=S.voices[i];document.querySelectorAll('.voice-card').forEach((c,j)=>c.classList.toggle('on',j===i))}
+if(speechSynthesis.getVoices().length)loadVoices();else speechSynthesis.onvoiceschanged=loadVoices;
+
+(function(){const w=$('waveBars');for(let i=0;i<28;i++){const b=document.createElement('div');b.className='wave-bar';w.appendChild(b)}})();
+function animWave(on){document.querySelectorAll('.wave-bar').forEach(b=>{b.style.height=on?(3+Math.random()*30)+'px':'3px'})}
+
+const CL={ai_agents:{w:1,t:['ai агент','искусственный интеллект','нейросеть','агент','llm','gpt','локальный','локальный агент','ai','machine learning','машинное обучение','автоматизация','интеллектуальный агент','чат-бот','ассистент','deepseek','llama','ollama']},privacy:{w:.8,t:['приватность','конфиденциальность','локальный','безопасность','данные','защита','offline','без интернета','без облака','secure','шифрование','свои данные']},tech_setup:{w:.7,t:['установка','настройка','setup','install','docker','python','conda','git','команда','терминал','инструкция','туториал','как настроить','запустить','развернуть']},productivity:{w:.75,t:['продуктивность','эффективность','автоматизация','экономия времени','рабочий процесс','workflow','оптимизация','ускорение','делегирование','задачи','ручной труд']},comparison:{w:.65,t:['сравнение','vs','против','лучше','разница','облако','локальный','преимущество','недостаток','плюсы','минусы','обзор','review','альтернатива']},trending:{w:.6,t:['2024','2025','тренд','новый','популярный','вирусный','топ','лучший','must have','обязательно','нельзя игнорировать']},coding:{w:.7,t:['код','программирование','разработка','developer','программист','кодинг','скрипт','api','интеграция','функция','алгоритм','python','javascript']},hooks:{w:.55,t:['секрет','трюк','лайфхак','никто не говорит','прямо сейчас','удивительно','шок','не ожидал','разоблачение','правда','скрывают']},business:{w:.5,t:['бизнес','деньги','заработок','прибыль','стартап','масштабирование','клиент','сервис','продукт','монетизация','экономия']}};
+
+function ssmScore(text,cl){const low=text.toLowerCase();let m=0,tw=0;cl.t.forEach(term=>{const w=term.split(' ').length;if(low.includes(term))m+=w;tw+=w});return tw>0?(m/tw)*cl.w:0}
+function ssmSearch(topic){const c=topic+' '+S.focus+' '+S.tones.join(' ')+' '+S.ctx;const res=[];for(const[k,cl]of Object.entries(CL)){const sc=ssmScore(c,cl);if(sc>.03){const low=c.toLowerCase();const matched=cl.t.filter(t=>low.includes(t));res.push({key:k,score:sc,terms:[...new Set([...matched,...cl.t.slice(0,4)])],w:cl.w})}}res.sort((a,b)=>b.score-a.score);return res}
+function genHashtags(topic,n=12){const cls=ssmSearch(topic);const tags=[];const used=new Set();cls.forEach(c=>c.terms.forEach(t=>{const tag='#'+t.replace(/\s+/g,'_').replace(/[^a-zA-Zа-яА-Я0-9_]/g,'');if(tag.length>2&&!used.has(tag.toLowerCase())){used.add(tag.toLowerCase());tags.push({tag,score:c.score*c.w,cluster:c.key})}}));['#AI','#нейросети','#технологии','#автоматизация','#future','#IT','#локальныйAI','#digital'].forEach(t=>{if(!used.has(t.toLowerCase())&&tags.length<n+5){used.add(t.toLowerCase());tags.push({tag:t,score:.25,cluster:'pop'})}});tags.sort((a,b)=>b.score-a.score);return tags.slice(0,n)}
+function genKw(topic,n=8){const cls=ssmSearch(topic);const kws=[];const used=new Set();cls.forEach(c=>c.terms.forEach(t=>{if(!used.has(t.toLowerCase())&&kws.length<n+2){used.add(t.toLowerCase());kws.push({word:t,score:c.score})}}));kws.sort((a,b)=>b.score-a.score);return kws.slice(0,n)}
+
+const TITLES={general:['Локальные AI-агенты — это {adj} будущее','Почему все переходят на {adj} локальные AI','Локальный AI агент — шок контент','То что скрывают про {adj} AI-агентов','Локальные AI-агенты изменят ВСЁ','Ты до сих пор не используешь локальный AI?'],setup:['Установка локального AI-агента за {time}','Пошаговая настройка {adj} AI агента','Локальный AI без интернета — {adj} гайд','Запускаешь AI агента на ПК за {time}'],comparison:['Облачный vs Локальный AI — {adj} правда','Почему локальный AI РАЗРУШАЕТ облака','ChatGPT vs Локальный агент — {adj} сравнение','Останови платить за AI — {adj} альтернатива'],usecases:['{n} способов использовать локальный AI','Локальный AI агент в реальной жизни','Что может {adj} AI агент на твоём ПК','Локальный AI делает {adj} вещи'],tutorial:['Как создать AI-агента за {time}','Локальный AI агент с нуля — {adj} инструкция','Пишем своего AI-агента — {adj} туториал'],news:['Локальные AI-агенты теперь {adj}','Локальный AI пробил потолок — {adj} инсайд','Что происходит с локальными AI','{adj} обновление локальных AI-агентов'],hooks:['СЕКРЕТ локальных AI-агентов — никто не говорит','Трюк с локальным AI о котором молчат','Почему локальный AI — это {adj} чит-код','3 секунды и локальный AI меняет всё']};
+const SCRIPTS={general:['Представь: на твоём компьютере работает AI-агент, который не нуждается в интернете, не отправляет данные куда-либо и работает {speed}. Звучит как фантастика? Но это реальность. Локальные AI-агенты — это {adj} тренд, который меняет правила игры. {hook}','Большинство людей до сих пор зависят от облачных AI. Но локальные AI-агенты {adj} меняют всё. Никакой подписки, никакой передачи данных, полный контроль. Почему это {adj} важно прямо сейчас — слушай.'],setup:['Показываю как за {time} развернуть полноценного AI-агента на твоём компьютере. Без интернета, без подписок. Поехали. Шаг первый — скачиваем. Шаг второй — одна команда в терминале. Шаг третий — готово. Твой личный AI уже работает. {hook}','Забудь про сложные настройки. Локальный AI-агент ставится проще чем приложение. Открываешь терминал, одну строку, и у тебя уже есть {adj} AI-ассистент. {hook}'],comparison:['Честно. Облачный AI берёт деньги каждый месяц, видит все данные и не работает без интернета. Локальный AI-агент? Бесплатно, приватно, {speed}, полностью под твоим контролем. {hook}','Платишь за ChatGPT? А теперь представь — тот же функционал на твоём ПК, бесплатно, без интернета, никто не видит промпты. {hook}'],usecases:['Локальный AI-агент может {uc1}. И это ещё не всё. Он также {uc2}. И самое {adj} — без интернета. {n} реальных примеров прямо сейчас.','Многие думают локальный AI — игрушка. Ошибка. Он реально может: {uc1}, {uc2}, и даже {uc3}. Всё на твоём компьютере. {hook}'],tutorial:['Создаём собственного AI-агента с нуля. Не нужно быть программистом. Каждый шаг покажу. От установки до {adj} результата. Компьютер и {time} — всё что нужно. {hook}','Этот туториал изменит твоё представление о локальном AI. Пошагово создам {adj} AI-агента на твоей машине. Без воды, только практика. {hook}'],news:['Только что произошло то чего все ждали. Локальные AI-агенты сделали {adj} прыжок. Если не следишь — упускаешь. Вот что знать прямо сейчас.','Индустрия AI трясёт. Локальные агенты теперь {adj}, чем большинство облачных решений. Это меняет ВСЁ. Разбираем что произошло. {hook}'],hooks:['Никто об этом не говорит, но локальные AI-агенты уже {adj}, чем 90% облачных сервисов. И это бесплатно. Слушай внимательно — это изменит твой подход к работе.','Три секунды. Именно столько нужно чтобы понять почему локальный AI — это {adj} чит-код. Забудь про подписки и передачу данных. {hook}']};
+const DESCS=['Локальные AI-агенты — {adj} тренд {year}. Разбираем почему переход на локальный AI — необходимость. {cta}','Устал платить за облачный AI? Локальные агенты — {adj} альтернатива без интернета. Смотри до конца — будет {adj} инсайт. {cta}','Полный гайд по локальным AI-агентам. {adj} объяснение, реальные примеры, пошаговая инструкция. {cta}'];
+const UCS=['анализировать документы за секунды','писать код и находить ошибки','автоматизировать рутинные задачи','генерировать контент для соцсетей','отвечать на письма без тебя','переводить тексты на 50+ языков','создавать саммари длинных видео','помогать с учёбой и исследованиями','управлять рабочим процессом','анализировать данные и строить отчёты'];
+const HOOKS=['Подписывайся — будет продолжение.','Сохрани видео, пригодится.','Пиши в комменты какой AI-агент интересен — сделаю отдельное видео.','Отправь тому кто ещё платит за облачный AI.','Дожми до конца — там сюрприз.'];
+
+function fill(tpl,v){let r=tpl;for(const[k,val]of Object.entries(v))r=r.replaceAll(`{${k}}`,val);return r}
+
+function genContent(){
+  const dur=S.duration;const adj=pick(['мощный','реальный','рабочий','передовой','новый','быстрый','практичный','бескомпромиссный']);const speed=pick(['молниеносно','мгновенно','без задержек','за секунды']);const time=pick(['5 минут','3 минуты','пару минут','минуту']);const n=pick(['3','5','7']);const year=new Date().getFullYear();const cta=pick(HOOKS);const hook=pick(HOOKS);const ucs=pickN(UCS,3);
+  const title=fill(pick(TITLES[S.focus]||TITLES.general),{adj,time,speed,n,year});
+  const script=fill(pick(SCRIPTS[S.focus]||SCRIPTS.general),{adj,time,speed,n,year,hook,uc1:ucs[0],uc2:ucs[1],uc3:ucs[2]});
+  const rate=parseFloat($('rateIn').value)||1;const maxW=Math.round(dur*2.5*rate);const words=script.split(' ');const trimmed=words.length>maxW?words.slice(0,maxW).join(' ')+'...':script;
+  const desc=fill(pick(DESCS),{adj,year,cta});const hashtags=genHashtags(S.topic);const keywords=genKw(S.topic);
+  const segs=Math.min(4,Math.max(2,Math.floor(dur/10)));const segDur=dur/segs;const tcL=['Хук и вступление','Основная часть','Демонстрация','Призыв к действию','Финал'];const timecodes=[];
+  for(let i=0;i<segs;i++)timecodes.push({time:fmt(i*segDur),label:tcL[i]||`Сегмент ${i+1}`});
+  return{title,script:trimmed,desc,hashtags,keywords,timecodes,format:S.format,topic:S.topic,duration:dur,adj,year};
+}
+
+const PSTEPS=[{icon:'fa-video',label:'Получение видео'},{icon:'fa-brain',label:'SSM-анализ'},{icon:'fa-pen-fancy',label:'Генерация контента'},{icon:'fa-hashtag',label:'Хештеги'},{icon:'fa-microphone',label:'Озвучка'},{icon:'fa-check-double',label:'Сборка'}];
+function log(msg,cls=''){const l=$('pipeLog');const s=document.createElement('span');if(cls)s.className=cls;s.textContent='> '+msg;l.appendChild(s);l.scrollTop=l.scrollHeight}
+function actPipe(i){$('pipeSteps').querySelectorAll('.pipe-step').forEach((el,j)=>{el.classList.remove('active','done');if(j<i)el.classList.add('done');if(j===i)el.classList.add('active')});$('pfill').style.width=Math.round(((i+1)/PSTEPS.length)*100)+'%'}
+
+async function startAuto(){
+  S.topic=$('topicIn').value.trim()||'Локальные AI агенты';S.focus=$('focusIn').value;S.ctx=$('ctxIn').value.trim();S.tones=[...document.querySelectorAll('#toneWrap .tag.on')].map(t=>t.textContent);S.duration=parseInt($('durIn').value);S.autoTts=$('autoTts').classList.contains('on');
+  if(S.srcMode==='upload'&&!S.video){toast('Сначала загрузите видеофайл','e');return}
+  if(S.srcMode==='pexels'&&!$('pexelsKey').value.trim()){toast('Введите Pexels API ключ','e');return}
+  if(S.srcMode==='builtin'&&!S.video)S.video={...BUILTINS[S.builtinIdx]};
+  const btn=$('genBtn');btn.disabled=true;btn.classList.add('working');btn.innerHTML='<div class="spinner" style="width:20px;height:20px;border-width:2px"></div> ГЕНЕРАЦИЯ...';setHdr(true,'Работает...');
+  $('settingsPanel').style.display='none';$('result').classList.remove('show');const pipe=$('pipeline');pipe.classList.add('show');$('pipeLog').innerHTML='';$('pfill').style.width='0%';
+  $('pipeSteps').innerHTML=PSTEPS.map((s,i)=>`<div class="pipe-step"><i class="fas ${s.icon}"></i>${s.label}</div>${i<PSTEPS.length-1?'<span class="pipe-arrow"><i class="fas fa-chevron-right"></i></span>':''}`).join('');
+  try{
+    actPipe(0);
+    if(S.srcMode==='pexels'){log('Поиск через Pexels API...');await fetchPexelsVideo()}else if(S.srcMode==='upload'){log(`Локальный файл: "${S.video.alt}" (${fmt(S.video.dur)})`,'ok')}else{log(`Встроенное: "${S.video.alt}" (${fmt(S.video.dur)})`,'ok')}
+    await sleep(300);actPipe(1);log('SSM-анализ: "'+S.topic+'"');await sleep(400);const cls=ssmSearch(S.topic);cls.forEach(c=>log(`  ${c.key}: ${(c.score*100).toFixed(0)}%`));log(`${cls.length} кластеров`,'ok');await sleep(250);
+    actPipe(2);log('Генерация контента...');await sleep(500);S.content=genContent();log(`Заголовок: "${S.content.title}"`,'ok');log(`Скрипт: ${S.content.script.split(' ').length} слов`,'ok');await sleep(250);
+    actPipe(3);log('SSM-хештеги...');await sleep(350);S.content.hashtags.forEach(h=>log(`  ${h.tag} — ${(h.score*100).toFixed(0)}%`));log(`${S.content.hashtags.length} хештегов`,'ok');await sleep(250);
+    actPipe(4);if(S.autoTts&&S.voice){log(`Озвучка: "${S.voice.name.split(' ').slice(0,3).join(' ')}" [${S.voice.lang}]`);await doTTS(S.content.script,false);log('Озвучка выполнена','ok')}else{log('Озвучка пропущена')}await sleep(250);
+    actPipe(5);log('Сборка пакета...');await sleep(400);renderResult();log('Готово!','ok');$('pfill').style.width='100%';setHdr(true,'Готово');toast('Ролик создан!');await sleep(500);pipe.classList.remove('show');$('result').classList.add('show');
+  }catch(e){log('ОШИБКА: '+e.message,'err');toast(e.message,'e');setHdr(false,'Ошибка')}
+  btn.disabled=false;btn.classList.remove('working');btn.innerHTML='<i class="fas fa-rocket"></i> СОЗДАТЬ АВТОМАТИЧЕСКИ';
+}
+
+async function fetchPexelsVideo(){
+  const key=$('pexelsKey').value.trim();const q=S.topic.split(' ').slice(0,3).join(' ');
+  const resp=await fetch(`https://api.pexels.com/videos/search?query=${encodeURIComponent(q)}&per_page=5&size=medium`,{headers:{'Authorization':key}});
+  if(!resp.ok)throw new Error('Pexels ошибка: '+resp.status);const data=await resp.json();
+  if(!data.videos.length)throw new Error('Видео не найдены');const v=data.videos[0];const vf=v.video_files?v.video_files[v.video_files.length-1]:null;
+  if(!vf)throw new Error('Нет ссылки на видео');S.video={id:v.id,dur:v.duration,img:v.image,vid:vf.link,user:v.user?.name||'Pexels',alt:v.alt||q};log(`Найдено: "${S.video.alt}" (${fmt(S.video.dur)})`,'ok');
+}
+
+function doTTS(text,allowCancel=true){return new Promise(resolve=>{if(allowCancel)speechSynthesis.cancel();if(!S.voice||!text){resolve();return}const u=new SpeechSynthesisUtterance(text);u.voice=S.voice;u.rate=parseFloat($('rateIn').value)||1;u.lang=S.voice.lang;let wvI=setInterval(()=>animWave(true),100);u.onend=()=>{clearInterval(wvI);animWave(false);resolve()};u.onerror=()=>{clearInterval(wvI);animWave(false);resolve()};speechSynthesis.speak(u)})}
+function replayVoice(){if(!S.content)return;doTTS(S.content.script);toast('Воспроизведение озвучки')}
+
+function renderResult(){
+  const c=S.content;const v=S.video;if(!c)return;
+  $('phoneVid').src=v.vid;$('phoneBadge').textContent=c.format.toUpperCase();$('phoneTitle').textContent=c.title;$('phoneTags').textContent=c.hashtags.slice(0,3).map(h=>h.tag).join(' ');
+  $('phoneVid').play().catch(()=>{});$('replayVoBtn').style.display=S.voice?'inline-flex':'none';
+  $('rTitle').textContent=c.title;$('rScript').textContent=c.script;$('rDesc').textContent=c.desc;
+  const cls=ssmSearch(S.topic);const mx=Math.max(...cls.map(x=>x.score),.01);
+  const labels={ai_agents:'AI Агенты',privacy:'Приватность',tech_setup:'Тех. настройка',productivity:'Продуктивность',comparison:'Сравнения',trending:'Тренды',coding:'Кодинг',hooks:'Хук-контент',business:'Бизнес',pop:'Популярное'};
+  $('ssmBars').innerHTML=cls.slice(0,5).map(x=>{const p=Math.round((x.score/mx)*100);return`<div class="ssm-bar"><div class="ssm-fill" style="width:${Math.max(p,6)}%">${labels[x.key]||x.key} ${Math.round(x.score*100)}%</div></div>`}).join('');
+  $('rTags').innerHTML=c.hashtags.map(h=>`<span class="tag" onclick="navigator.clipboard.writeText('${h.tag}').then(()=>toast('Скопировано'))">${h.tag}</span>`).join('');
+  $('rKw').innerHTML=c.keywords.map(k=>`<span class="tag" style="background:var(--card2);border-color:var(--muted2);color:var(--fg2)">${k.word}</span>`).join('');
+  $('rTc').innerHTML=c.timecodes.map(tc=>`<div style="display:flex;gap:8px"><span class="mono" style="color:var(--accent);min-width:45px">${tc.time}</span><span>${tc.label}</span></div>`).join('');
+  const checks=[['Видео получено',true],['Заголовок',true],['Скрипт озвучки',true],['Описание',true],['SSM-хештеги',c.hashtags.length>0],['Ключевые слова',c.keywords.length>0],['Таймкоды',c.timecodes.length>0],['Озвучка на русском',S.autoTts&&!!S.voice]];
+  $('rCheck').innerHTML=checks.map(([l,d])=>`<div class="checklist-item"><div class="chk ${d?'d':'p'}"><i class="fas ${d?'fa-check':''}"></i></div><span style="color:${d?'var(--fg2)':'var(--muted)'}">${l}</span></div>`).join('');
+  const outName=v.localFile?v.localFile.name:'video.mp4';$('rFfmpeg').textContent=`ffmpeg -i "${outName}" -t ${c.duration} -vf "scale=1080:1920:force_original_aspect_ratio=decrease,pad=1080:1920:(ow-iw)/2:(oh-ih)/2" -c:v libx264 -preset fast -crf 23 output_${c.format}.mp4`;
+}
+function togglePreview(){const v=$('phoneVid');if(v.paused){v.play().catch(()=>{})}else{v.pause()}}
+function cpTags(){if(!S.content)return;navigator.clipboard.writeText(S.content.hashtags.map(h=>h.tag).join(' ')).then(()=>toast('Хештеги скопированы'))}
+
+function exportPkg(type){
+  if(!S.content)return;const c=S.content;const v=S.video;const src=v.localFile?`Локальный файл: ${v.localFile.name}`:v.vid;
+  const txt=`════════════════════════════════════════\n  AGENT-X | Автоматический пакет\n  Формат: ${c.format.toUpperCase()} | ${c.duration}с\n  Сгенерировано: ${new Date().toLocaleString('ru-RU')}\n════════════════════════════════════════\n\n▶ ЗАГОЛОВОК\n${c.title}\n\n▶ СКРИПТ ОЗВУЧКИ (русский)\n${c.script}\n\n▶ ОПИСАНИЕ ПОСТА\n${c.desc}\n\n▶ ХЕШТЕГИ (SSM)\n${c.hashtags.map(h=>h.tag).join(' ')}\n\n▶ КЛЮЧЕВЫЕ СЛОВА\n${c.keywords.map(k=>k.word).join(', ')}\n\n▶ ТАЙМКОДЫ\n${c.timecodes.map(t=>`${t.time} — ${t.label}`).join('\n')}\n\n▶ ИСТОЧНИК ВИДЕО\n${src}\nАвтор: ${v.user}\n\n▶ FFmpeg\nffmpeg -i video.mp4 -t ${c.duration} -vf "scale=1080:1920:force_original_aspect_ratio=decrease,pad=1080:1920:(ow-iw)/2:(oh-ih)/2" -c:v libx264 -preset fast -crf 23 output_${c.format}.mp4\n\n════════════════════════════════════════`;
+  if(type==='clip'){navigator.clipboard.writeText(txt).then(()=>toast('Весь пакет в буфере'));return}
+  if(type==='json'){const data=JSON.stringify({format:c.format,topic:c.topic,duration:c.duration,title:c.title,script:c.script,description:c.desc,hashtags:c.hashtags.map(h=>h.tag),keywords:c.keywords.map(k=>k.word),timecodes:c.timecodes,video:{source:v.localFile?v.localFile.name:v.vid,author:v.user,alt:v.alt,duration:v.dur},generatedAt:new Date().toISOString(),generator:'AGENT-X v2.0'},null,2);dl(data,`agentx-${c.format}-${Date.now()}.json`,'application/json');toast('JSON скачан');return}
+  dl(txt,`agentx-${c.format}-${Date.now()}.txt`,'text/plain');toast('TXT скачан');
+}
+function dl(content,name,mime){const b=new Blob([content],{type:mime+';charset=utf-8'});const u=URL.createObjectURL(b);const a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();document.body.removeChild(a);URL.revokeObjectURL(u)}
+function resetAgent(){speechSynthesis.cancel();animWave(false);S.content=null;$('pipeline').classList.remove('show');$('result').classList.remove('show');$('settingsPanel').style.display='block';setHdr(false,'Ожидание');window.scrollTo({top:0,behavior:'smooth'})}
+renderBuiltins();
+</script>
+</body>
+</html>
